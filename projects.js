@@ -1,5 +1,23 @@
 window.MOON_PROJECTS = [
   {
+    "id": "project-1798218254475",
+    "title": "M.O.O.N Rover",
+    "category": "Robotiics & IoT",
+    "date": "2025",
+    "tags": [
+      "IoT",
+      "AI",
+      "Computer Vision",
+      "AgriTech",
+      "Robotics",
+      "Embedded System"
+    ],
+    "summary": ".......",
+    "description": "............",
+    "images": [],
+    "links": []
+  },
+  {
     "id": "moon-core",
     "title": "M.O.O.N CORE",
     "category": "Robotics · Research",
