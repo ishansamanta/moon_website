@@ -7,6 +7,6 @@
  * NEVER put a Supabase service_role/secret key in this file or in GitHub.
  */
 window.MOON_SUPABASE_CONFIG = {
-  url: "https://qwdukhbnkyqyhvqohvcl.supabase.co/rest/v1/",
+  url: "https://qwdukhbnkyqyhvqohvcl.supabase.co",
   anonKey: "sb_publishable_jO6ko8-y69ONfdhxEHir-w_-5NImKeC"
 };
