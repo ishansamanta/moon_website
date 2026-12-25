@@ -1,22 +1,195 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d24"><title>M.O.O.N — Studio</title><link rel="icon" type="image/webp" href="assets/moon-logo.webp"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><script src="projects.js"></script></head>
-<body class="admin-body"><div class="ambient ambient-one"></div><header class="topbar"><a class="brand" href="index.html"><img src="assets/moon-logo.webp" alt=""><span>M.O.O.N<small>CONTENT STUDIO</small></span></a><nav><a href="index.html">View website ↗</a></nav></header>
-<main class="studio">
- <div class="studio-heading"><div><div class="eyebrow"><span class="pulse"></span> LOCAL CONTENT STUDIO</div><h1>Manage your <em>universe.</em></h1><p>Create project articles, add galleries and attach useful resources.</p></div><div class="studio-badge">NO LOGIN REQUIRED</div></div>
- <div class="notice"><b>Publishing workflow</b><span>Your edits are saved in this browser. When ready, click <strong>Export projects.js</strong> and replace the existing <code>projects.js</code> file in your GitHub repository. Commit the change to publish it for everyone.</span></div>
- <div class="studio-layout">
-  <aside class="project-sidebar"><div class="sidebar-head"><span>YOUR PROJECTS</span><button id="new-project" class="small-btn">＋ New</button></div><div id="project-list" class="project-list"></div><div class="sidebar-actions"><button id="import-file" class="outline-btn full">Import projects.js</button><input id="import-input" type="file" accept=".js,.json,application/json,text/javascript" hidden><button id="export-file" class="primary-btn full">Export projects.js ↓</button></div></aside>
-  <section class="editor">
-   <div class="editor-top"><div><div class="eyebrow">PROJECT EDITOR</div><h2 id="editor-title">Create a project</h2></div><button id="delete-project" class="delete-btn" hidden>Delete project</button></div>
-   <form id="project-form">
-    <div class="form-grid"><label>Project title<input id="title" required maxlength="90" placeholder="e.g. M.O.O.N CORE"></label><label>Category<input id="category" placeholder="e.g. Robotics · IoT"></label><label>Year / date<input id="date" placeholder="e.g. 2026"></label><label>Tags <small>Separate with commas</small><input id="tags" placeholder="IoT, Python, Research"></label></div>
-    <label>Short summary <small>Shown on the project card</small><textarea id="summary" rows="2" maxlength="220" placeholder="A clear one or two-line introduction..."></textarea></label>
-    <label>Full project description <small>Shown when someone opens the project</small><textarea id="description" rows="6" placeholder="Explain what you built, how it works, features, your contribution, outcomes..."></textarea></label>
-    <div class="subsection"><div class="subsection-head"><div><h3>Project gallery</h3><p>Add multiple images, each with its own caption.</p></div><label class="upload-btn">＋ Add images<input id="image-input" type="file" accept="image/*" multiple hidden></label></div><div id="image-list" class="image-list"><div class="helper-empty">No images added yet.</div></div></div>
-    <div class="subsection"><div class="subsection-head"><div><h3>Project resources</h3><p>Add Drive, GitHub, demo, documentation or any other link.</p></div><button type="button" id="add-link" class="upload-btn">＋ Add link</button></div><div id="link-list" class="link-list"><div class="helper-empty">No links added yet.</div></div></div>
-    <div class="form-footer"><span id="save-status">Changes are saved locally in this browser.</span><button class="primary-btn" type="submit">Save project <span>✓</span></button></div>
-   </form>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100d24">
+  <meta name="robots" content="noindex,nofollow">
+  <title>M.O.O.N — Secure Admin Studio</title>
+  <link rel="icon" type="image/webp" href="assets/moon-logo.webp">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body class="admin-body">
+  <div class="ambient ambient-one"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/moon-logo.webp" alt="M.O.O.N logo">
+      <span>M.O.O.N<small>SECURE CONTENT STUDIO</small></span>
+    </a>
+    <nav class="admin-nav">
+      <a href="index.html">View website ↗</a>
+      <button id="logout-admin" class="small-btn" type="button" hidden>Sign out</button>
+    </nav>
+  </header>
+
+  <section class="auth-shell" id="auth-gate">
+    <div class="auth-card">
+      <div class="eyebrow"><span class="pulse"></span> RESTRICTED ADMIN AREA</div>
+      <h1>Secure <em>access.</em></h1>
+      <p id="auth-message" class="auth-intro">
+        Sign in with your admin email and password. Google Authenticator verification is required before the dashboard opens.
+      </p>
+
+      <form id="login-form" class="auth-form">
+        <label>
+          Admin email
+          <input id="login-email" type="email" autocomplete="username" required placeholder="admin@example.com">
+        </label>
+        <label>
+          Password
+          <input id="login-password" type="password" autocomplete="current-password" required placeholder="Your admin password">
+        </label>
+        <button id="login-button" class="primary-btn auth-submit" type="submit">Continue to verification <span>→</span></button>
+      </form>
+
+      <form id="mfa-form" class="auth-form" hidden>
+        <label>
+          Google Authenticator code
+          <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                 pattern="[0-9]{6}" maxlength="6" minlength="6" required placeholder="000000">
+        </label>
+        <button id="mfa-button" class="primary-btn auth-submit" type="submit">Verify and open admin <span>✓</span></button>
+        <button id="back-to-login" class="text-button" type="button">Sign in with another account</button>
+      </form>
+
+      <section id="invite-password-panel" class="enroll-panel" hidden>
+        <h2>Finish your administrator account</h2>
+        <p>Your access has been approved. Create a password for your own account, then connect your own Google Authenticator.</p>
+        <form id="invite-password-form" class="auth-form">
+          <label>New password
+            <input id="invite-password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+          </label>
+          <label>Confirm password
+            <input id="invite-password-confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter the password again">
+          </label>
+          <button id="invite-password-button" class="primary-btn auth-submit" type="submit">Save password and continue <span>→</span></button>
+        </form>
+      </section>
+
+      <section id="enroll-panel" class="enroll-panel" hidden>
+        <h2>Connect Google Authenticator</h2>
+        <p>Scan this QR code with Google Authenticator. If scanning does not work, enter the setup key manually.</p>
+        <div class="qr-frame"><img id="totp-qr" alt="Google Authenticator setup QR code"></div>
+        <div class="secret-wrap">
+          <span>Manual setup key</span>
+          <code id="totp-secret"></code>
+        </div>
+        <form id="enroll-form" class="auth-form">
+          <label>
+            Enter the 6-digit code shown in the app
+            <input id="enroll-code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   pattern="[0-9]{6}" maxlength="6" minlength="6" required placeholder="000000">
+          </label>
+          <button id="enroll-button" class="primary-btn auth-submit" type="submit">Verify authenticator and finish setup <span>✓</span></button>
+        </form>
+      </section>
+
+      <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+      <p class="auth-footnote">Only administrator accounts approved by an existing administrator can enter this area.</p>
+    </div>
   </section>
- </div>
- <div class="mobile-publish"><button id="mobile-export" class="primary-btn full">Export projects.js ↓</button></div>
-</main><script src="admin.js"></script></body></html>
+
+  <main class="studio" id="admin-app" hidden>
+    <div class="studio-heading">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> CLOUD CONTENT STUDIO</div>
+        <h1>Manage your <em>universe.</em></h1>
+        <p>Create projects, add galleries and attach useful resources. Saved changes sync to the public website automatically.</p>
+      </div>
+      <div class="studio-badge">LIVE CLOUD SYNC</div>
+    </div>
+
+    <div class="notice">
+      <b>Automatic publishing</b>
+      <span>Click <strong>Save project</strong>. Your project is stored in the shared database and appears on the main website without a manual GitHub upload or page refresh.</span>
+    </div>
+
+    <section class="admin-users-panel" aria-labelledby="admin-users-title">
+      <div class="admin-users-heading">
+        <div>
+          <div class="eyebrow">ACCESS CONTROL</div>
+          <h2 id="admin-users-title">Administrator access</h2>
+          <p>Approve another person by email. Each administrator enrolls their own Google Authenticator.</p>
+        </div>
+        <button id="refresh-admin-users" class="outline-btn" type="button">Refresh list</button>
+      </div>
+      <form id="add-admin-form" class="add-admin-form">
+        <label for="new-admin-email">Invite / authorize email</label>
+        <input id="new-admin-email" type="email" required autocomplete="off" placeholder="person@example.com">
+        <button id="add-admin-button" class="primary-btn" type="submit">＋ Grant admin access</button>
+      </form>
+      <p id="admin-users-status" class="admin-users-status" role="status" aria-live="polite"></p>
+      <div id="admin-users-list" class="admin-users-list"><p class="helper-empty">Loading administrator accounts…</p></div>
+      <p class="admin-users-note">All administrators have the same permissions, including adding or removing administrators and editing website projects. Only approve people you trust.</p>
+    </section>
+
+    <div class="studio-layout">
+      <aside class="project-sidebar">
+        <div class="sidebar-head">
+          <span>YOUR PROJECTS</span>
+          <button id="new-project" class="small-btn" type="button">＋ New</button>
+        </div>
+        <div id="project-list" class="project-list"></div>
+        <div class="sidebar-actions">
+          <button id="import-file" class="outline-btn full" type="button">Import backup</button>
+          <input id="import-input" type="file" accept=".js,.json,application/json,text/javascript" hidden>
+          <button id="export-file" class="primary-btn full" type="button">Download backup ↓</button>
+        </div>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-top">
+          <div>
+            <div class="eyebrow">PROJECT EDITOR</div>
+            <h2 id="editor-title">Create a project</h2>
+          </div>
+          <button id="delete-project" class="delete-btn" type="button" hidden>Delete project</button>
+        </div>
+
+        <form id="project-form">
+          <div class="form-grid">
+            <label>Project title<input id="title" required maxlength="90" placeholder="e.g. M.O.O.N CORE"></label>
+            <label>Category<input id="category" placeholder="e.g. Robotics · IoT"></label>
+            <label>Year / date<input id="date" placeholder="e.g. 2026"></label>
+            <label>Tags <small>Separate with commas</small><input id="tags" placeholder="IoT, Python, Research"></label>
+          </div>
+
+          <label>Short summary <small>Shown on the project card</small>
+            <textarea id="summary" rows="2" maxlength="220" placeholder="A clear one or two-line introduction..."></textarea>
+          </label>
+
+          <label>Full project description <small>Shown when someone opens the project</small>
+            <textarea id="description" rows="6" placeholder="Explain what you built, how it works, features, your contribution, outcomes..."></textarea>
+          </label>
+
+          <div class="subsection">
+            <div class="subsection-head">
+              <div><h3>Project gallery</h3><p>Add multiple images, each with its own caption.</p></div>
+              <label class="upload-btn">＋ Add images<input id="image-input" type="file" accept="image/*" multiple hidden></label>
+            </div>
+            <div id="image-list" class="image-list"><div class="helper-empty">No images added yet.</div></div>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-head">
+              <div><h3>Project resources</h3><p>Add Drive, GitHub, demo, documentation or any other link.</p></div>
+              <button type="button" id="add-link" class="upload-btn">＋ Add link</button>
+            </div>
+            <div id="link-list" class="link-list"><div class="helper-empty">No links added yet.</div></div>
+          </div>
+
+          <div class="form-footer">
+            <span id="save-status" role="status" aria-live="polite">Changes are not saved until you click Save project.</span>
+            <button id="save-project" class="primary-btn" type="submit">Save project <span>✓</span></button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
