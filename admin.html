@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d24"><title>M.O.O.N — Studio</title><link rel="icon" type="image/webp" href="assets/moon-logo.webp"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><script src="projects.js"></script></head>
+<body class="admin-body"><div class="ambient ambient-one"></div><header class="topbar"><a class="brand" href="index.html"><img src="assets/moon-logo.webp" alt=""><span>M.O.O.N<small>CONTENT STUDIO</small></span></a><nav><a href="index.html">View website ↗</a></nav></header>
+<main class="studio">
+ <div class="studio-heading"><div><div class="eyebrow"><span class="pulse"></span> LOCAL CONTENT STUDIO</div><h1>Manage your <em>universe.</em></h1><p>Create project articles, add galleries and attach useful resources.</p></div><div class="studio-badge">NO LOGIN REQUIRED</div></div>
+ <div class="notice"><b>Publishing workflow</b><span>Your edits are saved in this browser. When ready, click <strong>Export projects.js</strong> and replace the existing <code>projects.js</code> file in your GitHub repository. Commit the change to publish it for everyone.</span></div>
+ <div class="studio-layout">
+  <aside class="project-sidebar"><div class="sidebar-head"><span>YOUR PROJECTS</span><button id="new-project" class="small-btn">＋ New</button></div><div id="project-list" class="project-list"></div><div class="sidebar-actions"><button id="import-file" class="outline-btn full">Import projects.js</button><input id="import-input" type="file" accept=".js,.json,application/json,text/javascript" hidden><button id="export-file" class="primary-btn full">Export projects.js ↓</button></div></aside>
+  <section class="editor">
+   <div class="editor-top"><div><div class="eyebrow">PROJECT EDITOR</div><h2 id="editor-title">Create a project</h2></div><button id="delete-project" class="delete-btn" hidden>Delete project</button></div>
+   <form id="project-form">
+    <div class="form-grid"><label>Project title<input id="title" required maxlength="90" placeholder="e.g. M.O.O.N CORE"></label><label>Category<input id="category" placeholder="e.g. Robotics · IoT"></label><label>Year / date<input id="date" placeholder="e.g. 2026"></label><label>Tags <small>Separate with commas</small><input id="tags" placeholder="IoT, Python, Research"></label></div>
+    <label>Short summary <small>Shown on the project card</small><textarea id="summary" rows="2" maxlength="220" placeholder="A clear one or two-line introduction..."></textarea></label>
+    <label>Full project description <small>Shown when someone opens the project</small><textarea id="description" rows="6" placeholder="Explain what you built, how it works, features, your contribution, outcomes..."></textarea></label>
+    <div class="subsection"><div class="subsection-head"><div><h3>Project gallery</h3><p>Add multiple images, each with its own caption.</p></div><label class="upload-btn">＋ Add images<input id="image-input" type="file" accept="image/*" multiple hidden></label></div><div id="image-list" class="image-list"><div class="helper-empty">No images added yet.</div></div></div>
+    <div class="subsection"><div class="subsection-head"><div><h3>Project resources</h3><p>Add Drive, GitHub, demo, documentation or any other link.</p></div><button type="button" id="add-link" class="upload-btn">＋ Add link</button></div><div id="link-list" class="link-list"><div class="helper-empty">No links added yet.</div></div></div>
+    <div class="form-footer"><span id="save-status">Changes are saved locally in this browser.</span><button class="primary-btn" type="submit">Save project <span>✓</span></button></div>
+   </form>
+  </section>
+ </div>
+ <div class="mobile-publish"><button id="mobile-export" class="primary-btn full">Export projects.js ↓</button></div>
+</main><script src="admin.js"></script></body></html>
