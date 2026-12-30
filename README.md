@@ -26,6 +26,8 @@ GitHub Pages only hosts static files. It cannot securely store passwords, verify
 2. Wait for the database to finish provisioning.
 3. Open **SQL Editor** in your Supabase dashboard.
 4. Open `supabase/setup.sql` from this project, copy the full SQL, paste it into the SQL Editor, and run it.
+
+The setup SQL also adds the `downloads` JSON column used by the new per-project Download Now buttons. If your Supabase database was already configured, run the updated `supabase/setup.sql` again; it safely adds the missing column without deleting existing projects.
 5. The SQL creates the `projects` table, public read policy, and admin-only AAL2 write policies. It does not insert any sample/demo projects.
 6. It safely adds the projects table to the `supabase_realtime` publication only if it is not already included.
 7. If you previously ran an older setup script that inserted the sample M.O.O.N CORE project, run this one-time cleanup query:

@@ -11,9 +11,13 @@ create table if not exists public.projects (
   description text not null default '',
   images jsonb not null default '[]'::jsonb,
   links jsonb not null default '[]'::jsonb,
+  downloads jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Upgrade existing installations without affecting current project data.
+alter table public.projects add column if not exists downloads jsonb not null default '[]'::jsonb;
 
 alter table public.projects enable row level security;
 alter table public.projects replica identity full;

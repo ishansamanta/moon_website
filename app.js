@@ -84,6 +84,69 @@ function renderProjects() {
   });
 }
 
+
+function extractGoogleDriveId(value) {
+  const raw = String(value || '');
+  const patterns = [
+    /\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /\/document\/d\/([a-zA-Z0-9_-]+)/,
+    /\/drive\/folders?\/([a-zA-Z0-9_-]+)/,
+    /[?&]id=([a-zA-Z0-9_-]+)/,
+    /colab\.research\.google\.com\/drive\/([a-zA-Z0-9_-]+)/
+  ];
+  for (const pattern of patterns) {
+    const match = raw.match(pattern);
+    if (match) return match[1];
+  }
+  return '';
+}
+
+function resolveDownloadUrl(item) {
+  const original = safeExternalUrl(item.url);
+  if (!original) return '';
+  const type = item.type || 'auto';
+  const driveId = extractGoogleDriveId(original);
+
+  if ((type === 'drive' || type === 'colab' || type === 'auto') && driveId) {
+    return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveId)}`;
+  }
+
+  if (type === 'kaggle' || (type === 'auto' && /kaggle\.com\/datasets\//i.test(original))) {
+    const match = original.match(/kaggle\.com\/datasets\/([^/?#]+\/[^/?#]+)/i);
+    if (match) return `https://www.kaggle.com/api/v1/datasets/download/${match[1]}`;
+  }
+
+  // A Colab URL without a recognizable Drive file ID cannot be converted
+  // safely. Keep it as a link rather than fabricating a download URL.
+  return original;
+}
+
+function renderDownloads() {
+  const section = document.getElementById('downloads-section');
+  const list = document.getElementById('downloads-list');
+  if (!section || !list) return;
+
+  const entries = projects.flatMap(project => (Array.isArray(project.downloads) ? project.downloads : [])
+    .filter(item => item && safeExternalUrl(item.url))
+    .map(item => ({ ...item, projectTitle: project.title || 'M.O.O.N Project' })));
+
+  section.hidden = entries.length === 0;
+  if (!entries.length) {
+    list.innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = entries.map(item => {
+    const url = resolveDownloadUrl(item);
+    return `<article class="download-card">
+      <div class="download-card-copy"><span>${safe(item.projectTitle)}</span><h3>${safe(item.title || 'Project resource')}</h3></div>
+      <a class="download-now-btn" href="${url}" target="_blank" rel="noopener noreferrer" ${item.filename ? `download="${safe(item.filename)}"` : ''}>
+        <span>Download Now</span><b>↓</b>
+      </a>
+    </article>`;
+  }).join('');
+}
+
 function showProject(project) {
   if (!project) return;
 
@@ -152,6 +215,7 @@ async function loadCloudProjects() {
 
   projects = Array.isArray(data) ? data : [];
   renderProjects();
+  renderDownloads();
 }
 
 function startLiveProjectUpdates() {
@@ -191,4 +255,5 @@ document.addEventListener('visibilitychange', () => {
 });
 
 renderProjects();
+renderDownloads();
 startLiveProjectUpdates();

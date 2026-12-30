@@ -181,6 +181,15 @@
             <div id="link-list" class="link-list"><div class="helper-empty">No links added yet.</div></div>
           </div>
 
+          <div class="subsection download-editor">
+            <div class="subsection-head">
+              <div><h3>Download buttons</h3><p>Add one or more downloadable files for this project. The public section appears only when at least one valid download is saved.</p></div>
+              <button type="button" id="add-download" class="upload-btn">＋ Add download</button>
+            </div>
+            <div id="download-list" class="download-list"><div class="helper-empty">No downloads added yet.</div></div>
+            <p class="field-help">Google Drive and public Colab notebook links are converted to download endpoints. Public Kaggle dataset links use Kaggle's download endpoint. Private or login-protected resources cannot be downloaded without provider authentication.</p>
+          </div>
+
           <div class="form-footer">
             <span id="save-status" role="status" aria-live="polite">Changes are not saved until you click Save project.</span>
             <button id="save-project" class="primary-btn" type="submit">Save project <span>✓</span></button>

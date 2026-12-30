@@ -16,6 +16,7 @@ let data = [];
 let selected = -1;
 let images = [];
 let links = [];
+let downloads = [];
 let activeFactorId = null;
 
 function setAuthStatus(message, isError = false) {
@@ -313,11 +314,13 @@ function clearForm() {
   selected = -1;
   images = [];
   links = [];
+  downloads = [];
   $('project-form').reset();
   $('editor-title').textContent = 'Create a project';
   $('delete-project').hidden = true;
   renderImages();
   renderLinks();
+  renderDownloads();
   refreshList();
 }
 
@@ -328,6 +331,7 @@ function loadProject(index) {
   selected = index;
   images = JSON.parse(JSON.stringify(project.images || []));
   links = JSON.parse(JSON.stringify(project.links || []));
+  downloads = JSON.parse(JSON.stringify(project.downloads || []));
 
   $('title').value = project.title || '';
   $('category').value = project.category || '';
@@ -340,6 +344,7 @@ function loadProject(index) {
 
   renderImages();
   renderLinks();
+  renderDownloads();
   refreshList();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -418,6 +423,64 @@ function renderLinks() {
   });
 }
 
+function renderDownloads() {
+  const element = $('download-list');
+  if (!downloads.length) {
+    element.innerHTML = '<div class="helper-empty">No downloads added yet.</div>';
+    return;
+  }
+  element.innerHTML = downloads.map((item, index) => `
+    <div class="download-item">
+      <label>Resource name<input data-download-title="${index}" value="${esc(item.title || '')}" placeholder="e.g. Project source code"></label>
+      <label>Resource type<select data-download-type="${index}">
+        <option value="auto" ${(!item.type || item.type === 'auto') ? 'selected' : ''}>Auto detect</option>
+        <option value="direct" ${item.type === 'direct' ? 'selected' : ''}>Direct file URL</option>
+        <option value="drive" ${item.type === 'drive' ? 'selected' : ''}>Google Drive file</option>
+        <option value="kaggle" ${item.type === 'kaggle' ? 'selected' : ''}>Kaggle public dataset</option>
+        <option value="colab" ${item.type === 'colab' ? 'selected' : ''}>Google Colab notebook</option>
+      </select></label>
+      <label class="download-url-label">Share / download URL<input data-download-url="${index}" value="${esc(item.url || '')}" placeholder="Paste the share or direct download link"></label>
+      <label>File name (optional)<input data-download-filename="${index}" value="${esc(item.filename || '')}" placeholder="e.g. moon-rover.zip"></label>
+      <button type="button" class="remove-download" data-remove-download="${index}" title="Remove download">Remove</button>
+    </div>`).join('');
+
+  element.querySelectorAll('[data-download-title]').forEach(input => input.addEventListener('input', () => {
+    downloads[Number(input.dataset.downloadTitle)].title = input.value;
+    setSaveStatus('Unsaved download change. Click Save project to publish it.');
+  }));
+  element.querySelectorAll('[data-download-type]').forEach(input => input.addEventListener('change', () => {
+    downloads[Number(input.dataset.downloadType)].type = input.value;
+    setSaveStatus('Unsaved download change. Click Save project to publish it.');
+  }));
+  element.querySelectorAll('[data-download-url]').forEach(input => input.addEventListener('input', () => {
+    downloads[Number(input.dataset.downloadUrl)].url = input.value;
+    setSaveStatus('Unsaved download change. Click Save project to publish it.');
+  }));
+  element.querySelectorAll('[data-download-filename]').forEach(input => input.addEventListener('input', () => {
+    downloads[Number(input.dataset.downloadFilename)].filename = input.value;
+    setSaveStatus('Unsaved download change. Click Save project to publish it.');
+  }));
+  element.querySelectorAll('[data-remove-download]').forEach(button => button.addEventListener('click', () => {
+    downloads.splice(Number(button.dataset.removeDownload), 1);
+    renderDownloads();
+    setSaveStatus('Download removed from this draft. Click Save project to publish the change.');
+  }));
+}
+
+function cleanDownloads() {
+  return downloads.filter(item => String(item.url || '').trim()).map(item => {
+    const url = String(item.url).trim();
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Download URLs must use http:// or https://');
+    return {
+      title: String(item.title || 'Project resource').trim(),
+      type: ['auto', 'direct', 'drive', 'kaggle', 'colab'].includes(item.type) ? item.type : 'auto',
+      url,
+      filename: String(item.filename || '').trim()
+    };
+  });
+}
+
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -479,7 +542,8 @@ async function saveProject(event) {
       summary: $('summary').value.trim(),
       description: $('description').value.trim(),
       images: JSON.parse(JSON.stringify(images)),
-      links: cleanResourceLinks()
+      links: cleanResourceLinks(),
+      downloads: cleanDownloads()
     };
   } catch (error) {
     setSaveStatus(error.message || 'Please check the resource links.', true);
@@ -582,7 +646,8 @@ async function importBackup(event) {
       summary: String(project.summary || ''),
       description: String(project.description || ''),
       images: Array.isArray(project.images) ? project.images : [],
-      links: Array.isArray(project.links) ? project.links : []
+      links: Array.isArray(project.links) ? project.links : [],
+      downloads: Array.isArray(project.downloads) ? project.downloads : []
     }));
 
     if (!rows.length) throw new Error('The backup does not contain any projects.');
@@ -711,6 +776,10 @@ $('refresh-admin-users').addEventListener('click', loadAdminUsers);
 $('add-link').addEventListener('click', () => {
   links.push({ label: 'Open resource', url: '', description: '' });
   renderLinks();
+});
+$('add-download').addEventListener('click', () => {
+  downloads.push({ title: '', type: 'auto', url: '', filename: '' });
+  renderDownloads();
 });
 $('image-input').addEventListener('change', async event => {
   for (const file of event.target.files) {
