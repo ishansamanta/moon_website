@@ -777,9 +777,18 @@ $('add-link').addEventListener('click', () => {
   links.push({ label: 'Open resource', url: '', description: '' });
   renderLinks();
 });
-$('add-download').addEventListener('click', () => {
+// Delegate this control from document so the Add Download action continues
+// to work even if the editor panel is re-rendered while switching projects.
+document.addEventListener('click', event => {
+  const addButton = event.target.closest && event.target.closest('#add-download');
+  if (!addButton) return;
+  event.preventDefault();
+  event.stopPropagation();
   downloads.push({ title: '', type: 'auto', url: '', filename: '' });
   renderDownloads();
+  setSaveStatus('New download added. Enter its details, then click Save project to publish it.');
+  const firstInput = $('download-list').querySelector('[data-download-title]:last-of-type');
+  if (firstInput) firstInput.focus();
 });
 $('image-input').addEventListener('change', async event => {
   for (const file of event.target.files) {
